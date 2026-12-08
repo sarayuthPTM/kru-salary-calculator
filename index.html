@@ -109,8 +109,8 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Floating Return to e-Profile Button (Always visible on mobile & desktop) -->
-    <a href="https://kbe-eprofile.web.app" onclick="returnToEProfile(event)" class="fixed top-3 right-3 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/95 hover:bg-black text-white border border-white/25 shadow-2xl backdrop-blur-md active:scale-95 transition no-print text-xs font-bold group cursor-pointer" title="ปิดหน้าต่างและกลับสู่ระบบ e-Profile">
+    <!-- Floating Return to e-Profile Button (Shown ONLY when opened from e-Profile, never when opened directly) -->
+    <a id="btn-return-eprofile" href="https://kbe-eprofile.web.app" onclick="returnToEProfile(event)" class="hidden fixed top-3 right-3 z-50 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/95 hover:bg-black text-white border border-white/25 shadow-2xl backdrop-blur-md active:scale-95 transition no-print text-xs font-bold group cursor-pointer" title="ปิดหน้าต่างและกลับสู่ระบบ e-Profile">
         <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-black shadow-xs group-hover:scale-105 transition">✕</span>
         <span>กลับ e-Profile</span>
     </a>
@@ -3915,6 +3915,46 @@
 
     <!-- Return to e-Profile Controller -->
     <script>
+    (function initReturnToEProfileVisibility() {
+        var btn = document.getElementById('btn-return-eprofile');
+        if (!btn) return;
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('embed') === '1') {
+            btn.classList.add('hidden');
+            return;
+        }
+        var fromParam = (params.get('from') || params.get('source') || '').toLowerCase();
+        var ref = (document.referrer || '').toLowerCase();
+        var host = (window.location.hostname || '').toLowerCase();
+        var path = (window.location.pathname || '').toLowerCase();
+        var hasOpener = false;
+        try { hasOpener = !!(window.opener && !window.opener.closed); } catch (e) {}
+        var openedFromEProfile = (
+            fromParam === 'eprofile' ||
+            fromParam === 'kbe-eprofile' ||
+            params.get('eprofile') === '1' ||
+            ref.indexOf('kbe-eprofile') !== -1 ||
+            ref.indexOf('eprofile') !== -1 ||
+            host.indexOf('kbe-eprofile') !== -1 ||
+            host.indexOf('eprofile') !== -1 ||
+            path.indexOf('/systems/salary-calculator') !== -1
+        );
+        if (openedFromEProfile) {
+            try { sessionStorage.setItem('opened_from_eprofile', '1'); } catch (e) {}
+        } else {
+            try {
+                if (sessionStorage.getItem('opened_from_eprofile') === '1' && hasOpener) {
+                    openedFromEProfile = true;
+                }
+            } catch (e) {}
+        }
+        if (openedFromEProfile) {
+            btn.classList.remove('hidden');
+        } else {
+            btn.classList.add('hidden');
+        }
+    })();
+
     function returnToEProfile(e) {
         if (e && e.preventDefault) e.preventDefault();
         if (window.opener && !window.opener.closed) {
