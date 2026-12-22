@@ -108,6 +108,35 @@
             body { background: white; }
             .card-shadow { box-shadow: none; border: 1px solid #e2e8f0; }
         }
+        /* Live Usage Stats Pills inside Header Bottom-Right */
+        .kbs-stat-pill {
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(253, 224, 71, 0.35);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(8, 17, 41, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .kbs-stat-pill:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(253, 224, 71, 0.65);
+        }
+        @keyframes kbs-twinkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+            50% { transform: scale(1.16) rotate(8deg); opacity: 1; }
+        }
+        .kbs-twinkle-icon {
+            animation: kbs-twinkle 2.8s ease-in-out infinite;
+        }
+        @keyframes kbs-stat-pop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.22); color: #fef08a; }
+            100% { transform: scale(1); }
+        }
+        .kbs-stat-pop {
+            display: inline-block;
+            animation: kbs-stat-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -162,6 +191,39 @@
                         <span>ตารางฐาน & เกณฑ์</span>
                     </button>
                 </div>
+            </div>
+                    <!-- Cute Live Usage Counters (Hero Bottom-Right Navy Margin) -->
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-center sm:justify-end gap-2" aria-label="สถิติผู้เข้าใช้งานและจำนวนครั้งการคำนวณ">
+                <button type="button" onclick="openUsageStatsModal()" class="kbs-stat-pill inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1 text-[11px] sm:text-xs text-white/95 cursor-pointer" title="คลิกเพื่อดูสถิติการใช้งานแยกรายเมนู">
+                    <span class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-200 via-gold-300 to-amber-500 text-navy-900 inline-flex items-center justify-center shadow-sm shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 kbs-twinkle-icon" fill="none" aria-hidden="true">
+                            <circle cx="12" cy="8.5" r="3.5" fill="#0F172A"/>
+                            <path d="M5.5 19.2c.6-3.3 3.2-5.2 6.5-5.2s5.9 1.9 6.5 5.2" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+                            <circle cx="18.5" cy="5.5" r="1.4" fill="#E11D48"/>
+                        </svg>
+                    </span>
+                    <span class="text-slate-200 font-medium">ผู้เข้าใช้งานทั้งหมด</span>
+                    <span id="stat-visitors-count" class="font-extrabold text-gold-300 tabular-nums tracking-tight">...</span>
+                    <span class="text-slate-300">ครั้ง</span>
+                </button>
+
+                <button type="button" onclick="openUsageStatsModal()" class="kbs-stat-pill inline-flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1 text-[11px] sm:text-xs text-white/95 cursor-pointer" title="คลิกเพื่อดูสถิติการใช้งานแยกรายเมนู">
+                    <span class="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-200 via-emerald-300 to-teal-500 text-navy-900 inline-flex items-center justify-center shadow-sm shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 kbs-twinkle-icon" fill="none" aria-hidden="true">
+                            <path d="M12 2.8l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7L12 2.8z" fill="#0F172A"/>
+                            <circle cx="10.4" cy="9.7" r="0.8" fill="#FEF08A"/>
+                            <circle cx="13.6" cy="9.7" r="0.8" fill="#FEF08A"/>
+                        </svg>
+                    </span>
+                    <span class="text-slate-200 font-medium">คำนวณ/วางแผนแล้ว</span>
+                    <span id="stat-calcs-count" class="font-extrabold text-emerald-300 tabular-nums tracking-tight">...</span>
+                    <span class="text-slate-300">ครั้ง</span>
+                </button>
+
+                <button type="button" onclick="openUsageStatsModal()" class="kbs-stat-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] sm:text-xs text-gold-300 font-bold cursor-pointer hover:text-white" title="ดูรายละเอียดสถิติการใช้งานแต่ละฟีเจอร์">
+                    <i class="fa-solid fa-chart-column text-[11px]"></i>
+                    <span>ดูสถิติรายเมนู</span>
+                </button>
             </div>
         </div>
     </header>
@@ -1819,6 +1881,7 @@
         let currentSingleRank = 'คศ.1';
         let salaryChartInstance = null;
         let lastSimulationRows = [];
+        let isAppBooting = true;
 
         // ฟังก์ชันปัดเศษขึ้นเป็นจำนวนเต็ม 10 บาทตามเกณฑ์ ก.ค.ศ.
         function roundUpToTen(amount) {
@@ -1892,6 +1955,7 @@
             } else if (tabId === 'tab-debt') {
                 calculateDebt();
             }
+            if (!isAppBooting) trackTabView(tabId);
         }
 
         // เลือกอันดับในแท็บที่ 1
@@ -1921,6 +1985,7 @@
 
         // คำนวณแท็บที่ 1
         function calculateSingle() {
+            trackCalculationInteraction('tab-single');
             const salary = parseFloat(document.getElementById('single-salary').value) || 0;
             const percent = parseFloat(document.getElementById('single-percent').value) || 0;
             const allowOverflow = document.getElementById('single-overflow').checked;
@@ -2476,6 +2541,7 @@
                 onGpfPlanChange();
             }
             closeGpfPlanModal();
+                closeUsageStatsModal();
             const planName = GPF_PLANS_DATA[planKey]?.shortName || 'แผนการลงทุน';
             showToast(`เปลี่ยนเป็น ${planName} เรียบร้อยแล้ว`);
         }
@@ -2505,6 +2571,7 @@
         }
 
         function runSimulation() {
+            trackCalculationInteraction('tab-future');
             const startAge = Math.min(59, Math.max(20, parseInt(document.getElementById('sim-age').value) || 28));
             const startService = Math.max(0, parseInt(document.getElementById('sim-service').value) || 3);
             let currentRank = document.getElementById('sim-rank').value;
@@ -2996,6 +3063,7 @@
         };
 
         function calculatePA() {
+            trackCalculationInteraction('tab-pa');
             const rankEl = document.getElementById('pa-current-rank');
             if (!rankEl) return;
             const currentRank = rankEl.value;
@@ -3208,6 +3276,7 @@
         }
 
         function calculateTax() {
+            trackCalculationInteraction('tab-tax');
             const mSalary = parseFloat(document.getElementById('tax-monthly-salary')?.value) || 0;
             const mAllowance = parseFloat(document.getElementById('tax-monthly-allowance')?.value) || 0;
             const otherIncome = parseFloat(document.getElementById('tax-other-income')?.value) || 0;
@@ -3390,6 +3459,7 @@
         }
 
         function calculateDebt() {
+            trackCalculationInteraction('tab-debt');
             const salary = parseFloat(document.getElementById('debt-salary')?.value) || 0;
             const allowance = parseFloat(document.getElementById('debt-allowance')?.value) || 0;
             const otherIncome = parseFloat(document.getElementById('debt-other-income')?.value) || 0;
@@ -3579,6 +3649,262 @@
             } catch (e) {}
         }
 
+        // ==========================================
+        // ระบบนับและวิเคราะห์สถิติการเข้าใช้งาน (เว็บหลัก (kru-salary-calculator.vercel.app))
+        // ==========================================
+        const STATS_NAMESPACE = 'kbs-kru-salary-calc-main';
+        const STATS_CHANNEL_LABEL = 'เว็บหลัก (kru-salary-calculator.vercel.app)';
+        const STATS_API_BASE = 'https://abacus.jasoncameron.dev';
+        const USAGE_TAB_META = [
+            { key: 'tab-single', label: 'คำนวณแต่ละรอบ (ฐานบน-ล่าง)', icon: 'fa-calculator', barClass: 'bg-navy-600' },
+            { key: 'tab-future', label: 'จำลองอนาคต & กบข.', icon: 'fa-chart-line', barClass: 'bg-emerald-600' },
+            { key: 'tab-pa', label: 'นับเวลา วPA', icon: 'fa-hourglass-half', barClass: 'bg-amber-500' },
+            { key: 'tab-tax', label: 'วางแผนภาษีครู', icon: 'fa-receipt', barClass: 'bg-indigo-600' },
+            { key: 'tab-debt', label: 'สุขภาพการเงิน & หนี้ 30%', icon: 'fa-scale-balanced', barClass: 'bg-rose-500' },
+            { key: 'tab-ref', label: 'ตารางฐาน & เกณฑ์', icon: 'fa-table', barClass: 'bg-slate-600' }
+        ];
+        let usageStatsCache = {
+            visitors: 0,
+            uniqueUsers: 0,
+            calculations: 0,
+            deviceMobile: 0,
+            deviceDesktop: 0,
+            tabs: { 'tab-single': 0, 'tab-future': 0, 'tab-pa': 0, 'tab-tax': 0, 'tab-debt': 0, 'tab-ref': 0 }
+        };
+        let lastCalcTrackTimestamp = 0;
+
+        function getLocalStat(key) {
+            try {
+                const raw = localStorage.getItem(`kbs_stat_${STATS_NAMESPACE}_${key}`);
+                const n = parseInt(raw, 10);
+                return isNaN(n) || n < 0 ? 0 : n;
+            } catch (e) { return 0; }
+        }
+
+        function setLocalStat(key, val) {
+            try { localStorage.setItem(`kbs_stat_${STATS_NAMESPACE}_${key}`, String(val)); } catch (e) {}
+        }
+
+        function renderStatBadge(id, val, animate) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const num = Math.max(0, parseInt(val, 10) || 0);
+            el.textContent = num.toLocaleString('en-US');
+            if (animate) {
+                el.classList.remove('kbs-stat-pop');
+                void el.offsetWidth;
+                el.classList.add('kbs-stat-pop');
+            }
+        }
+
+        function fetchUsageCounter(mode, key) {
+            if (typeof fetch !== 'function') return Promise.resolve({ value: getLocalStat(key) + (mode === 'hit' ? 1 : 0) });
+            return fetch(`${STATS_API_BASE}/${mode}/${STATS_NAMESPACE}/${key}`, {
+                method: 'GET',
+                cache: 'no-store'
+            }).then(res => {
+                if (res.status === 404 && mode === 'get') return { value: 0 };
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            });
+        }
+
+        function hitCounterWithCache(key, onUpdate) {
+            return fetchUsageCounter('hit', key)
+                .then(data => {
+                    const val = (data && typeof data.value === "number") ? data.value : (getLocalStat(key) + 1);
+                    setLocalStat(key, val);
+                    if (onUpdate) onUpdate(val);
+                    return val;
+                })
+                .catch(() => {
+                    const fallback = getLocalStat(key) + 1;
+                    setLocalStat(key, fallback);
+                    if (onUpdate) onUpdate(fallback);
+                    return fallback;
+                });
+        }
+
+        function getCounterWithCache(key, onUpdate) {
+            return fetchUsageCounter('get', key)
+                .then(data => {
+                    const val = (data && typeof data.value === "number") ? data.value : getLocalStat(key);
+                    setLocalStat(key, val);
+                    if (onUpdate) onUpdate(val);
+                    return val;
+                })
+                .catch(() => {
+                    const fallback = getLocalStat(key);
+                    if (onUpdate) onUpdate(fallback);
+                    return fallback;
+                });
+        }
+
+        function trackTabView(tabId) {
+            if (!tabId) return;
+            const sessKey = `kbs_tab_seen_${STATS_NAMESPACE}_${tabId}`;
+            try {
+                if (sessionStorage.getItem(sessKey)) return;
+                sessionStorage.setItem(sessKey, '1');
+            } catch (e) {}
+            hitCounterWithCache(tabId, val => {
+                usageStatsCache.tabs[tabId] = val;
+            });
+        }
+
+        function trackCalculationInteraction() {
+            if (isAppBooting) return;
+            const now = Date.now();
+            if (now - lastCalcTrackTimestamp < 12000) return;
+            lastCalcTrackTimestamp = now;
+            hitCounterWithCache('calculations', val => {
+                usageStatsCache.calculations = val;
+                renderStatBadge('stat-calcs-count', val, true);
+            });
+        }
+
+        function initUsageStats() {
+            // 1. ยอดเข้าใช้งานทั้งหมด (นับทุกครั้งที่เปิดหน้าเว็บ)
+            hitCounterWithCache('visitors', val => {
+                usageStatsCache.visitors = val;
+                renderStatBadge('stat-visitors-count', val, false);
+            });
+
+            // 2. ผู้ใช้งานไม่ซ้ำอุปกรณ์ (นับครั้งแรกต่อ Browser)
+            const uniqueFlagKey = `kbs_unique_seen_${STATS_NAMESPACE}`;
+            let isNewUnique = false;
+            try {
+                if (!localStorage.getItem(uniqueFlagKey)) {
+                    isNewUnique = true;
+                    localStorage.setItem(uniqueFlagKey, '1');
+                }
+            } catch (e) {}
+            (isNewUnique ? hitCounterWithCache('unique-users', v => { usageStatsCache.uniqueUsers = v; }) : getCounterWithCache('unique-users', v => { usageStatsCache.uniqueUsers = v; }));
+
+            // 3. อุปกรณ์ที่เข้าใช้งาน (มือถือ vs คอมพิวเตอร์)
+            let isMobile = false;
+            try {
+                isMobile = (typeof window.innerWidth === "number" && window.innerWidth < 768) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+            } catch (e) {}
+            hitCounterWithCache(isMobile ? 'device-mobile' : 'device-desktop', v => {
+                if (isMobile) usageStatsCache.deviceMobile = v; else usageStatsCache.deviceDesktop = v;
+            });
+
+            // 4. ยอดคำนวณ/วางแผนรวม
+            getCounterWithCache('calculations', val => {
+                usageStatsCache.calculations = val;
+                renderStatBadge('stat-calcs-count', val, false);
+            });
+
+            // 5. นับแท็บแรกที่เปิด
+            trackTabView('tab-single');
+        }
+
+        function renderUsageStatsModalBody() {
+            const elVisitors = document.getElementById('modal-stat-visitors');
+            const elUnique = document.getElementById('modal-stat-unique');
+            const elCalcs = document.getElementById('modal-stat-calcs');
+            if (elVisitors) elVisitors.textContent = (usageStatsCache.visitors || 0).toLocaleString('en-US');
+            if (elUnique) elUnique.textContent = (usageStatsCache.uniqueUsers || 0).toLocaleString('en-US');
+            if (elCalcs) elCalcs.textContent = (usageStatsCache.calculations || 0).toLocaleString('en-US');
+
+            const mob = usageStatsCache.deviceMobile || 0;
+            const desk = usageStatsCache.deviceDesktop || 0;
+            const devTotal = Math.max(1, mob + desk);
+            const mobPct = Math.round((mob / devTotal) * 100);
+            const deskPct = (mob + desk) > 0 ? (100 - mobPct) : 0;
+
+            const elDevText = document.getElementById('modal-stat-device-summary');
+            if (elDevText) {
+                elDevText.innerHTML = `<span class="text-sky-700 font-bold"><i class="fa-solid fa-mobile-screen-button mr-1"></i>มือถือ ${mob.toLocaleString()} (${mobPct}%)</span> <span class="text-slate-300 mx-1.5">|</span> <span class="text-navy-800 font-bold"><i class="fa-solid fa-desktop mr-1"></i>คอมพิวเตอร์ ${desk.toLocaleString()} (${deskPct}%)</span>`;
+            }
+            const elMobBar = document.getElementById('modal-stat-mob-bar');
+            if (elMobBar) elMobBar.style.width = `${mobPct}%`;
+
+            const listEl = document.getElementById('modal-stat-tabs-list');
+            if (listEl) {
+                const totalTabViews = USAGE_TAB_META.reduce((sum, item) => sum + (usageStatsCache.tabs[item.key] || 0), 0);
+                const maxTabViews = Math.max(1, ...USAGE_TAB_META.map(item => usageStatsCache.tabs[item.key] || 0));
+                listEl.innerHTML = USAGE_TAB_META.map(item => {
+                    const count = usageStatsCache.tabs[item.key] || 0;
+                    const pctOfTotal = totalTabViews > 0 ? Math.round((count / totalTabViews) * 100) : 0;
+                    const barWidth = Math.max(count > 0 ? 6 : 0, Math.round((count / maxTabViews) * 100));
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="font-bold text-navy-900 flex items-center gap-2">
+                                    <i class="fa-solid ${item.icon} text-gold-600 w-4 text-center"></i>
+                                    <span>${item.label}</span>
+                                </span>
+                                <span class="font-extrabold text-navy-800 tabular-nums">${count.toLocaleString()} <span class="text-[11px] font-medium text-slate-500">ครั้ง (${pctOfTotal}%)</span></span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="${item.barClass} h-full rounded-full transition-all duration-500" style="width: ${barWidth}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function refreshUsageStatsModal() {
+            const refreshIcon = document.getElementById('usage-stats-refresh-icon');
+            if (refreshIcon) refreshIcon.classList.add('fa-spin');
+            const tasks = [
+                getCounterWithCache('visitors', v => { usageStatsCache.visitors = v; renderStatBadge('stat-visitors-count', v, false); }),
+                getCounterWithCache('unique-users', v => { usageStatsCache.uniqueUsers = v; }),
+                getCounterWithCache('calculations', v => { usageStatsCache.calculations = v; renderStatBadge('stat-calcs-count', v, false); }),
+                getCounterWithCache('device-mobile', v => { usageStatsCache.deviceMobile = v; }),
+                getCounterWithCache('device-desktop', v => { usageStatsCache.deviceDesktop = v; }),
+                ...USAGE_TAB_META.map(item => getCounterWithCache(item.key, v => { usageStatsCache.tabs[item.key] = v; }))
+            ];
+            Promise.all(tasks).finally(() => {
+                renderUsageStatsModalBody();
+                if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+            });
+        }
+
+        function openUsageStatsModal() {
+            const modal = document.getElementById('modal-usage-stats');
+            if (!modal) return;
+            const channelEl = document.getElementById('modal-stat-channel');
+            if (channelEl) channelEl.textContent = STATS_CHANNEL_LABEL;
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            renderUsageStatsModalBody();
+            refreshUsageStatsModal();
+        }
+
+        function closeUsageStatsModal() {
+            const modal = document.getElementById('modal-usage-stats');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function copyUsageStatsSummary() {
+            const lines = [
+                `📊 สถิติการใช้งานระบบคำนวณเงินเดือน & วางแผนอนาคตครู`,
+                `🌐 ช่องทาง: ${STATS_CHANNEL_LABEL}`,
+                `--------------------------`,
+                `👥 เปิดเข้าใช้งานทั้งหมด: ${(usageStatsCache.visitors || 0).toLocaleString()} ครั้ง`,
+                `🧑‍🏫 ผู้ใช้งานไม่ซ้ำอุปกรณ์: ${(usageStatsCache.uniqueUsers || 0).toLocaleString()} คน`,
+                `🧮 คำนวณ/วางแผนแล้ว: ${(usageStatsCache.calculations || 0).toLocaleString()} ครั้ง`,
+                `📱 มือถือ: ${(usageStatsCache.deviceMobile || 0).toLocaleString()} | 💻 คอมพิวเตอร์: ${(usageStatsCache.deviceDesktop || 0).toLocaleString()}`,
+                `--------------------------`,
+                `📌 แยกตามเมนู:`,
+                ...USAGE_TAB_META.map(item => `• ${item.label}: ${(usageStatsCache.tabs[item.key] || 0).toLocaleString()} ครั้ง`)
+            ];
+            const text = lines.join('\n');
+            if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('คัดลอกสรุปสถิติการใช้งานเรียบร้อยแล้ว');
+                }).catch(() => showToast('ไม่สามารถคัดลอกได้ กรุณาลองใหม่'));
+            } else {
+                showToast('คัดลอกสรุปสถิติการใช้งานเรียบร้อยแล้ว');
+            }
+        }
+
         // เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บ
         window.onload = function() {
             loadFormData();
@@ -3588,6 +3914,8 @@
             calculatePA();
             calculateTax();
             calculateDebt();
+            isAppBooting = false;
+            initUsageStats();
         };
 
         // ปิด Modal เมื่อกดปุ่ม Escape
@@ -3902,6 +4230,86 @@
             <!-- Modal Footer -->
             <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
                 <button type="button" onclick="closeGpfPlanModal()" class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-all cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: สถิติการเข้าใช้งานระบบ (Usage Analytics Modal) -->
+    <div id="modal-usage-stats" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 hidden" onclick="if(event.target === this) closeUsageStatsModal()">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-950 text-white p-5 sm:p-6 flex items-start justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gold-400/20 text-gold-300 border border-gold-400/40 flex items-center justify-center text-xl shrink-0 shadow-inner">
+                        <i class="fa-solid fa-chart-simple"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-bold text-white">สถิติการเข้าใช้งานระบบแบบเรียลไทม์</h3>
+                            <span id="modal-stat-channel" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold-400 text-navy-950"></span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">สรุปยอดการเปิดใช้งาน จำนวนผู้ใช้งาน อุปกรณ์ และความนิยมแต่ละเมนู</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeUsageStatsModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-base transition-all shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-slate-700">
+                <!-- Top 3 Summary KPIs -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                    <div class="p-3 sm:p-4 rounded-2xl bg-navy-50/70 border border-navy-200/80 text-center">
+                        <div class="text-[11px] text-navy-700 font-semibold">เปิดใช้งานทั้งหมด</div>
+                        <div id="modal-stat-visitors" class="text-xl sm:text-2xl font-black text-navy-900 mt-1 tabular-nums">0</div>
+                        <div class="text-[10px] text-slate-500">ครั้ง</div>
+                    </div>
+                    <div class="p-3 sm:p-4 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-center">
+                        <div class="text-[11px] text-amber-800 font-semibold">ผู้ใช้งานไม่ซ้ำเครื่อง</div>
+                        <div id="modal-stat-unique" class="text-xl sm:text-2xl font-black text-amber-700 mt-1 tabular-nums">0</div>
+                        <div class="text-[10px] text-slate-500">คน (โดยประมาณ)</div>
+                    </div>
+                    <div class="p-3 sm:p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/90 text-center">
+                        <div class="text-[11px] text-emerald-800 font-semibold">คำนวณ/วางแผนแล้ว</div>
+                        <div id="modal-stat-calcs" class="text-xl sm:text-2xl font-black text-emerald-700 mt-1 tabular-nums">0</div>
+                        <div class="text-[10px] text-slate-500">ครั้ง</div>
+                    </div>
+                </div>
+
+                <!-- Device Breakdown -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                        <span class="font-bold text-navy-900"><i class="fa-solid fa-laptop text-gold-600 mr-1.5"></i>สัดส่วนอุปกรณ์ที่เข้าใช้งาน</span>
+                        <span id="modal-stat-device-summary" class="text-[11px] text-slate-600">กำลังโหลด...</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-navy-800 rounded-full overflow-hidden flex">
+                        <div id="modal-stat-mob-bar" class="bg-sky-500 h-full transition-all duration-500" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <!-- Per-Tab Popularity -->
+                <div>
+                    <h4 class="text-xs font-bold text-navy-900 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-ranking-star text-gold-500"></i> ความนิยมแยกตามเมนู (6 ฟีเจอร์หลัก)
+                    </h4>
+                    <div id="modal-stat-tabs-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="refreshUsageStatsModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-navy-800 font-bold text-xs border border-slate-300 transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i id="usage-stats-refresh-icon" class="fa-solid fa-arrows-rotate text-navy-600"></i> รีเฟรชยอดสด
+                    </button>
+                    <button type="button" onclick="copyUsageStatsSummary()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-300 transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-brands fa-line text-sm text-emerald-600"></i> คัดลอกรายงานส่ง LINE
+                    </button>
+                </div>
+                <button type="button" onclick="closeUsageStatsModal()" class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-all cursor-pointer">
                     ปิดหน้าต่าง
                 </button>
             </div>
